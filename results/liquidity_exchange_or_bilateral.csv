@@ -1,0 +1,5 @@
+exchange_share,largest_drawdown_eur_m,mean_initial_margin_eur_m,mean_lar_20d_eur_m,max_lar_20d_eur_m,cost_of_liquidity_eur_m_per_year,power_sold_twh_per_year,largest_uncollateralised_claim_eur_m,break_even_markup_eur_mwh
+0.0,48.502,0.0,17.041,213.327,0.852,1.314,15.0,
+0.35,66.554,2.014,18.333,209.658,1.017,1.314,15.0,0.359
+0.7,88.532,4.029,20.204,205.989,1.212,1.314,7.712,0.391
+1.0,126.475,5.755,25.418,217.844,1.559,1.314,0.0,0.538

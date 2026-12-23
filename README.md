@@ -19,7 +19,7 @@ comparisons and backtests are the point.
 | Structured products | Tolling (strip of Kirk spread options), gas swing (trinomial tree), solar pay-as-produced PPA, guarantees of origin | `src/ehr/products.py`, `src/ehr/goo.py`, `scripts/run_products.py` |
 | Market risk | VaR and ES by historical, EWMA, filtered historical and Monte Carlo t simulation; Kupiec, Christoffersen and Acerbi-Szekely backtests; stressed VaR | `src/ehr/risk.py`, `scripts/run_risk.py` |
 | Balancing group (v0.3) | Day-ahead forecast error of metered customers at reBAP, intraday correction at ID-AEP | `src/ehr/balancing.py`, `scripts/run_balancing.py` |
-| Liquidity risk (v0.4) | Margin and delivery cash, Liquidity-at-Risk with backtest, stress scenarios with survival days and limits, Cash-Flow-at-Risk | `src/ehr/liquidity.py`, `scripts/run_liquidity.py` |
+| Liquidity risk (v0.4) | Margin and delivery cash, Liquidity-at-Risk with backtest, stress scenarios with survival days and limits, Cash-Flow-at-Risk, margin reconciliation, daily report | `src/ehr/liquidity.py`, `src/ehr/margin_recon.py`, `scripts/run_liquidity.py`, `scripts/run_liquidity_control.py` |
 | Data and reporting | Input data checks and anomaly detection, DuckDB position store, SQL KPIs and position reconciliation, Excel report, Power BI tables | `src/ehr/quality.py`, `sql/`, `scripts/run_reporting.py` |
 
 ## Data
@@ -288,7 +288,22 @@ For the book of the end of July 2022, with its much higher prices, a doubling of
 
 Limits of this part. Power forwards are modelled from fuel costs, so the separation of German power futures from gas in August 2022 is largely missing and the replay of that month is too mild; the doubling scenarios are there for this reason. Gas has one price for all delivery months. Generation equals its expected value. Physical income is not counted in the survival days. The cap on volatility scaling in the initial margin rule was added after a first run in which a shock was multiplied by its own volatility.
 
-Run: `python scripts/build_month_forwards.py`, then `python scripts/run_liquidity.py report|backtest|stress|cfar`.
+**Reconciliation of positions and margins** (`src/ehr/margin_recon.py`, `sql/margin_reconciliation.sql`). The exchange part of the book is compared with a second source by day, commodity and delivery month (DuckDB, November and December 2025, 1,638 rows). A real statement of a clearing member is not public, so it is built from the own book and damaged in twenty places. 16 of the 20 errors are found (`results/liquidity_reconciliation.csv`): missing and double rows, wrong sign, lots instead of MWh, old or mistyped prices, a margin that was not updated, a wrong delivery month. The four missed errors cannot be found this way: two prices are off by less than half a cent, and two volumes are wrong in both sources, which only a check against the deal confirmation would show. A clean statement gives no break.
+
+**Daily report** (`results/daily_liquidity_report.html` and `.xlsx`): cash of the day, margin due tomorrow, Liquidity-at-Risk, share of the reserve, stress table and open breaks. The committed example is the last day with a break that was found.
+
+**Exchange or bilateral?** (`results/liquidity_exchange_or_bilateral.csv`, 2022 to 2025) The same hedge with a different share on the exchange:
+
+| Share on the exchange | 0% | 35% | 70% | 100% |
+|---|---|---|---|---|
+| Largest drawdown of margin cash, EUR m | 49 | 67 | 89 | 126 |
+| Mean initial margin plus 20-day Liquidity-at-Risk, EUR m | 17 | 20 | 24 | 31 |
+| Cost of keeping this cash at an assumed 5% a year, EUR m | 0.9 | 1.0 | 1.2 | 1.6 |
+| Largest claim on a counterparty without collateral, EUR m | 15 | 15 | 8 | 0 |
+
+A bilateral hedge under a CSA is not free of cash calls either: above the threshold it needs collateral for the full move, so the largest 20-day need is about the same in all four cases (206 to 218 EUR m). Hedging everything on the exchange pays as long as the bilateral price is worse by more than about 0.5 EUR per MWh of power sold. This counts the cost of cash only and not the credit risk of the bilateral claim.
+
+Run: `python scripts/build_month_forwards.py`, then `python scripts/run_liquidity.py report|backtest|stress|cfar` and `python scripts/run_liquidity_control.py`.
 
 ## Data checks and reporting
 

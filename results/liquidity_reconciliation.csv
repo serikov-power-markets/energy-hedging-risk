@@ -1,0 +1,21 @@
+error,day,commodity,delivery,margin_eur,reported_as,found
+row missing,2025-11-27,eua,2025-12,-8364,missing in statement,True
+row missing,2025-12-15,power,2026-10,1965,missing in statement,True
+row twice,2025-12-10,power,2026-02,78091,reported twice,True
+row twice,2025-12-02,eua,2025-12,-15588,reported twice,True
+opposite sign,2025-11-18,gas,2026-04,16878,opposite sign,True
+opposite sign,2025-12-04,gas,2026-07,-52985,opposite sign,True
+lots instead of MWh,2025-11-28,gas,2025-12,-52227,different volume,True
+lots instead of MWh,2025-12-05,eua,2026-12,1362,different volume,True
+price of the day before,2025-12-08,gas,2026-12,-3120,different price,True
+price of the day before,2025-12-10,gas,2026-09,-27121,different price,True
+digits swapped in the price,2025-11-27,power,2026-04,5123,different price,True
+digits swapped in the price,2025-11-12,eua,2025-11,29434,different price,True
+margin not updated,2025-12-09,gas,2026-04,42516,different margin,True
+margin not updated,2025-11-05,power,2026-05,31841,different margin,True
+next delivery month,2025-11-24,gas,2026-03,-32061,missing in statement,True
+next delivery month,2025-11-13,power,2026-10,9289,missing in statement,True
+price off by 0.4 cents,2025-11-17,eua,2026-01,-10455,,False
+price off by 0.4 cents,2025-11-18,gas,2025-12,26161,,False
+wrong volume in both sources,2025-12-23,gas,2026-01,4265,,False
+wrong volume in both sources,2025-11-07,power,2026-09,10255,,False
