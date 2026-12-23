@@ -1,0 +1,15 @@
+book_of,scenario,days,variation_margin,collateral,initial_margin_before,initial_margin_after,largest_need,survival_days,share_of_reserve,limit
+August 2022,"August 2022 repeated, moves in EUR",20,-2.4,-0.0,8.0,12.6,9.6,,0.06,green
+August 2022,"August 2022 repeated, moves in percent",20,-3.2,-0.0,8.0,12.7,9.8,,0.07,green
+August 2022,power and gas double in 5 days,20,-43.7,-12.5,8.0,17.8,70.7,,0.47,green
+August 2022,"power doubles, gas unchanged",20,-159.2,-62.0,8.0,61.0,294.9,3,1.97,red
+August 2022,"power doubles, initial margin tripled",20,-159.2,-62.0,8.0,183.1,458.2,2,3.05,red
+August 2022,"power doubles, CSA threshold lost",20,-159.2,-77.0,8.0,61.0,309.9,3,2.07,red
+August 2022,"power doubles, margin tripled, threshold lost",20,-159.2,-77.0,8.0,183.1,473.2,2,3.15,red
+end of 2025,"August 2022 repeated, moves in EUR",20,-3.8,-0.0,2.0,6.7,10.6,,0.07,green
+end of 2025,"August 2022 repeated, moves in percent",20,-9.0,-0.0,2.0,3.2,10.1,,0.07,green
+end of 2025,power and gas double in 5 days,20,-23.5,-0.0,2.0,8.8,33.6,,0.22,green
+end of 2025,"power doubles, gas unchanged",20,-40.3,-3.0,2.0,15.1,61.9,,0.41,green
+end of 2025,"power doubles, initial margin tripled",20,-40.3,-3.0,2.0,45.4,103.3,,0.69,yellow
+end of 2025,"power doubles, CSA threshold lost",20,-40.3,-18.0,2.0,15.1,76.9,,0.51,yellow
+end of 2025,"power doubles, margin tripled, threshold lost",20,-40.3,-18.0,2.0,45.4,118.3,,0.79,yellow

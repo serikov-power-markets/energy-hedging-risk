@@ -1,0 +1,10 @@
+{
+ "paths": 2000.0,
+ "expected_cash_12m_eur_m": -10.864,
+ "p05_cash_12m_eur_m": -16.365,
+ "cash_flow_at_risk_95_eur_m": 5.501,
+ "lowest_point_median_eur_m": -13.206,
+ "lowest_point_p05_eur_m": -16.892,
+ "lowest_point_p01_eur_m": -18.807,
+ "share_of_paths_beyond_reserve": 0.0
+}

@@ -1,0 +1,98 @@
+{
+ "from": "2021-01-18",
+ "to": "2025-12-31",
+ "ppa_price": {
+  "2020": {
+   "wind": 21.0,
+   "solar": 16.9
+  },
+  "2021": {
+   "wind": 21.4,
+   "solar": 17.0
+  },
+  "2022": {
+   "wind": 38.9,
+   "solar": 29.3
+  },
+  "2023": {
+   "wind": 118.6,
+   "solar": 89.5
+  },
+  "2024": {
+   "wind": 126.3,
+   "solar": 100.3
+  },
+  "2025": {
+   "wind": 75.6,
+   "solar": 59.2
+  },
+  "2026": {
+   "wind": 90.9,
+   "solar": 72.7
+  }
+ },
+ "largest_outflow_1d_eur_m": 14.1,
+ "largest_outflow_1d_ends": "2022-03-10",
+ "largest_outflow_5d_eur_m": 23.6,
+ "largest_outflow_5d_ends": "2022-03-15",
+ "largest_outflow_20d_eur_m": 33.6,
+ "largest_outflow_20d_ends": "2022-09-02",
+ "initial_margin_max_eur_m": 18.8,
+ "initial_margin_max_on": "2022-10-03",
+ "initial_margin_median_2021H1_eur_m": 1.7,
+ "initial_margin_last_eur_m": 2.0,
+ "largest_drawdown_margin_eur_m": 101.2,
+ "largest_drawdown_margin_on": "2022-09-02",
+ "largest_drawdown_all_cash_eur_m": 69.7,
+ "largest_drawdown_all_cash_on": "2025-06-20",
+ "year_2021": {
+  "variation_margin": -22.6,
+  "csa_collateral": 0.0,
+  "initial_margin_cash": -3.9,
+  "bilateral_settlement": -5.0,
+  "spot_sales": 126.9,
+  "ppa_payments": -11.3,
+  "fuel": -72.8,
+  "net_cash": 11.2
+ },
+ "year_2022": {
+  "variation_margin": -14.7,
+  "csa_collateral": 0.0,
+  "initial_margin_cash": -1.6,
+  "bilateral_settlement": -10.7,
+  "spot_sales": 312.4,
+  "ppa_payments": -19.5,
+  "fuel": -232.2,
+  "net_cash": 33.8
+ },
+ "year_2023": {
+  "variation_margin": 22.4,
+  "csa_collateral": 0.0,
+  "initial_margin_cash": 5.2,
+  "bilateral_settlement": 5.5,
+  "spot_sales": 127.9,
+  "ppa_payments": -58.0,
+  "fuel": -110.7,
+  "net_cash": -7.7
+ },
+ "year_2024": {
+  "variation_margin": 3.3,
+  "csa_collateral": 0.0,
+  "initial_margin_cash": -0.2,
+  "bilateral_settlement": 4.9,
+  "spot_sales": 105.6,
+  "ppa_payments": -66.6,
+  "fuel": -75.6,
+  "net_cash": -28.7
+ },
+ "year_2025": {
+  "variation_margin": -1.2,
+  "csa_collateral": 0.0,
+  "initial_margin_cash": 0.4,
+  "bilateral_settlement": 0.5,
+  "spot_sales": 120.5,
+  "ppa_payments": -42.4,
+  "fuel": -84.6,
+  "net_cash": -6.9
+ }
+}

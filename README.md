@@ -5,7 +5,7 @@ tolling agreement, a gas swing contract and a solar PPA worth, and how well do s
 Risk models hold up on energy positions? This repository answers these questions on open data
 (SMARD, EEX, Yahoo Finance TTF, DWD-based temperatures) with one consistent set of forward curves.
 
-**Status:** v0.3, research study on public data. Forward curves are **modelled**, not exchange
+**Status:** v0.4, research study on public data. Forward curves are **modelled**, not exchange
 settlement prices (see below), so levels that depend on forwards are illustrative; mechanisms,
 comparisons and backtests are the point.
 
@@ -19,6 +19,7 @@ comparisons and backtests are the point.
 | Structured products | Tolling (strip of Kirk spread options), gas swing (trinomial tree), solar pay-as-produced PPA, guarantees of origin | `src/ehr/products.py`, `src/ehr/goo.py`, `scripts/run_products.py` |
 | Market risk | VaR and ES by historical, EWMA, filtered historical and Monte Carlo t simulation; Kupiec, Christoffersen and Acerbi-Szekely backtests; stressed VaR | `src/ehr/risk.py`, `scripts/run_risk.py` |
 | Balancing group (v0.3) | Day-ahead forecast error of metered customers at reBAP, intraday correction at ID-AEP | `src/ehr/balancing.py`, `scripts/run_balancing.py` |
+| Liquidity risk (v0.4) | Margin and delivery cash, Liquidity-at-Risk with backtest, stress scenarios with survival days and limits, Cash-Flow-at-Risk | `src/ehr/liquidity.py`, `scripts/run_liquidity.py` |
 | Data and reporting | Input data checks and anomaly detection, DuckDB position store, SQL KPIs and position reconciliation, Excel report, Power BI tables | `src/ehr/quality.py`, `sql/`, `scripts/run_reporting.py` |
 
 ## Data
@@ -234,6 +235,60 @@ executable quote; meter data within a quarter hour is assumed for the intraday c
 the balancing-group contract's penalties. The balancing duty itself (for example the obligation of
 BNetzA decision BK6-19-212 to close open positions before delivery) means a supplier may not leave positions open
 on purpose to earn the imbalance spread; the study measures the cost of unavoidable errors.
+
+## v0.4: liquidity risk of a hedged trading book
+
+Question: how much cash can the margins of a hedged book demand tomorrow, within a month and in a repeat of 2022? A hedge can protect the result and still drain cash, because an exchange collects losses on the hedge every day while the hedged delivery pays months later.
+
+**The book (all sizes assumed).** Fixed-price purchases from 200 MW of wind and 150 MW of solar plants (bilateral, no margin) and a 200 MW gas plant. The expected power is sold forward in twelve monthly steps before delivery (80% of the wind and solar volume, all of the plant), gas and allowances are bought in the same steps. 70% of the hedge is held on an exchange, 30% bilaterally with a collateral threshold of 15 m EUR. The liquidity reserve is 150 m EUR. The initial margin follows an assumed rule (99% two-day loss by filtered historical simulation, at least 5% of the notional), not the parameters of an exchange.
+
+![Cumulated cash and Liquidity-at-Risk](figures/liquidity.png)
+
+**2021 to 2025, day by day** (`results/liquidity_daily.csv`, `results/liquidity_summary.json`)
+
+| | EUR m | When |
+|---|---|---|
+| Largest outflow for margins in one day | 14.1 | 10 March 2022 |
+| Largest outflow in 20 days | 33.6 | to 2 September 2022 |
+| Largest cumulated outflow for margins | 101.2 | to 2 September 2022 |
+| Highest initial margin | 18.8 | 3 October 2022 (median of the first half of 2021: 1.7) |
+
+The variation margin of every contract adds up to the P&L of its trades (tested to 1e-6).
+
+**Liquidity-at-Risk** covers variation margin and collateral over 1, 5 and 20 days with constant positions. All violations are listed in `results/liquidity_violations.csv`.
+
+| Horizon | Method | Level | Violations | Expected | p Kupiec | p independence |
+|---|---|---|---|---|---|---|
+| 1 d | historical | 99% | 16 of 1292 | 12.9 | 0.41 | 0.014 |
+| 1 d | historical | 95% | 67 of 1292 | 64.6 | 0.76 | < 0.001 |
+| 1 d | filtered | 99% | 16 of 1292 | 12.9 | 0.41 | 0.526 |
+| 1 d | filtered | 95% | 71 of 1292 | 64.6 | 0.42 | 0.131 |
+| 5 d | historical | 99% | 5 of 258 | 2.6 | 0.18 | 0.656 |
+| 5 d | historical | 95% | 11 of 258 | 12.9 | 0.58 | 0.478 |
+| 5 d | filtered | 99% | 3 of 258 | 2.6 | 0.80 | 0.790 |
+| 5 d | filtered | 95% | 10 of 258 | 12.9 | 0.39 | 0.368 |
+| 20 d | historical | 95% | 5 of 64 | 3.2 | 0.34 | 0.353 |
+| 20 d | filtered | 95% | 5 of 64 | 3.2 | 0.34 | 0.353 |
+
+The number of violations is right for both methods. With plain historical simulation the one-day violations come in clusters, with the filtered version they do not. The tests at 20 days rest on 64 separate periods and have little power. At the 99% level the filtered 20-day value overshoots after shocks: it peaked at 241 m EUR in March 2022, while no 20-day period needed more than 33.6 m EUR.
+
+**Stress for the book at the end of 2025** (`results/liquidity_stress.csv`; limits assumed: yellow above 50% of the reserve, red above 80%)
+
+| Scenario, 20 days | Largest need, EUR m | Share of the reserve | Limit |
+|---|---|---|---|
+| August 2022 repeated, moves in EUR | 10.6 | 7% | green |
+| Power and gas double in 5 days | 33.6 | 22% | green |
+| Power doubles, gas unchanged | 61.9 | 41% | green |
+| The same, initial margin tripled | 103.3 | 69% | yellow |
+| The same, collateral threshold lost as well | 118.3 | 79% | yellow |
+
+For the book of the end of July 2022, with its much higher prices, a doubling of power alone needs 295 m EUR and exhausts the reserve on the third day; with a tripled initial margin on the second. What hurts is not a high price but power moving away from gas, because the gas hedge then returns no cash.
+
+**Twelve-month Cash-Flow-at-Risk** (2,000 paths, `results/liquidity_cfar.json`): expected cash -10.9 m EUR, 5.5 m EUR less in the 5% case.
+
+Limits of this part. Power forwards are modelled from fuel costs, so the separation of German power futures from gas in August 2022 is largely missing and the replay of that month is too mild; the doubling scenarios are there for this reason. Gas has one price for all delivery months. Generation equals its expected value. Physical income is not counted in the survival days. The cap on volatility scaling in the initial margin rule was added after a first run in which a shock was multiplied by its own volatility.
+
+Run: `python scripts/build_month_forwards.py`, then `python scripts/run_liquidity.py report|backtest|stress|cfar`.
 
 ## Data checks and reporting
 
