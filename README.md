@@ -292,7 +292,7 @@ Limits of this part. Power forwards are modelled from fuel costs, so the separat
 
 **Daily report** (`results/daily_liquidity_report.html` and `.xlsx`): cash of the day, margin due tomorrow, Liquidity-at-Risk, share of the reserve, stress table and open breaks. The committed example is the last day with a break that was found.
 
-**Exchange or bilateral?** (`results/liquidity_exchange_or_bilateral.csv`, 2022 to 2025) The same hedge with a different share on the exchange:
+**Exchange or bilateral?** (`results/liquidity_exchange_or_bilateral.csv`, January 2021 to December 2025) The same hedge with a different share on the exchange:
 
 | Share on the exchange | 0% | 35% | 70% | 100% |
 |---|---|---|---|---|
