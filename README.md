@@ -127,7 +127,7 @@ Inputs: Cal-26 base 81.4, peak 85.3 EUR/MWh (modelled), TTF 28.8 EUR/MWh, EUA 83
 - **Solar capture risk is a trend, not noise.** Replaying each year's price and generation shape at
   the 2026 price level, the capture rate falls from 0.93 (2019 shapes) to 0.52 (2025 shapes). A
   buyer pricing on 2023-2025 shapes loses 6 EUR/MWh if 2026 looks like 2025.
-- French GoO prices ran from 0.1-0.2 EUR/MWh (2020) to 7.9 (November 2022) and 0.2-2.0 EUR/MWh
+- French GoO prices ran from 0.1-0.3 EUR/MWh (2020) to 7.9 (November 2022) and 0.2-2.0 EUR/MWh
   in 2025-2026: a small, volatile add-on to the power price.
 
 ### 3. Market risk, one-day VaR and ES, 2021-2025 (1,287 days)
@@ -162,7 +162,7 @@ against it (clean spark spread). 250-day window.
 
 `src/ehr/retail.py`, `python scripts/run_retail.py`, results in `results/retail_*.csv`. Grid fee, sales cost, margin, demand elasticity, switching sensitivity and default probabilities are assumptions (parameters in the code); levies and taxes are the 2026 values of the transmission system operators and the statute (KWKG levy 0.446, offshore levy 0.941, levy for special grid use 1.559, electricity tax 2.05, concession fee 1.32 ct/kWh).
 
-**Retail tariff** for a household customer: the energy cost of delivery year 2026 is 84.7 EUR/MWh (load-weighted modelled forward of the first trading day of October 2025). With the assumptions above the gross price is 33.1 ct/kWh: energy 8.5, procurement overhead 0.3, sales cost 2.2, margin 1.0, grid fee 9.5, levies 2.9, electricity tax 2.1, concession fee 1.3 and VAT 5.3 ct/kWh. Energy is about 30% of the gross price; a move of 20 EUR/MWh in the procurement cost moves the tariff by 2.4 ct/kWh (7%).
+**Retail tariff** for a household customer: the energy cost of delivery year 2026 is 84.7 EUR/MWh (load-weighted modelled forward of the first trading day of October 2025). With the assumptions above the gross price is 33.1 ct/kWh: energy 8.5, procurement overhead 0.3, sales cost 2.2, margin 1.0, grid fee 9.5, levies 2.9, electricity tax 2.1, concession fee 1.3 and VAT 5.3 ct/kWh. Energy is about 26% of the gross price (30% with its VAT); a move of 20 EUR/MWh in the procurement cost moves the tariff by 2.4 ct/kWh (7%).
 
 **Churn and elasticity** (structure only, no customer data). Annual churn is logistic in the gap to the market price (10% at zero gap), demand follows a constant elasticity, and the expected margin per customer is price minus cost times demand times the chance to keep the customer. The margin-maximising price falls from 25 to 14 ct/kWh when the switching sensitivity rises from 0.15 to 0.8 per ct (market price 12.5 ct against variable supply cost of 11.0 ct), and moves by at most 1.2 ct across elasticities of -0.1 to -0.4: churn matters more than demand elasticity for the price. The levels depend on the assumed base churn and sensitivity and are not estimates.
 
@@ -176,7 +176,7 @@ against it (clean spark spread). 250-day window.
 | 70% tranches, 30% index | 110.7 | 51.7 | +1.2 | -10.1 |
 | 25% solar PPA (pay-as-produced) + tranches | 116.3 | 75.4 | +0.6 | -5.0 |
 
-A single purchase gives budget certainty (the cost equals the budget by construction) and the highest average cost, because it fixed 288 EUR/MWh for 2023 in October 2022 against a realised 96. Tranches smooth the entry price. Keeping 30% on index has the lowest year-to-year spread of the cost here. The PPA share lowers the cost in the years with high spot prices and adds the shape effect of solar hours; with five delivery years these are illustrations of mechanisms.
+A single purchase gives budget certainty (the cost equals the budget by construction) and the highest average cost, because it fixed 288 EUR/MWh for 2023 in October 2022 against a realised 96. Tranches smooth the entry price. Keeping 30% on index has the lowest year-to-year spread of the cost here. With a PPA share the cost is 4 to 18 EUR/MWh above the same tranches without it in every year, and below the index only in 2021 and 2022, because its price is fixed on one day and solar hours are worth less; with five delivery years these are illustrations of mechanisms.
 
 **Limits** (`limit_report`). VaR limit of the supplier book = 1.25 times the 90% quantile of the daily filtered-historical VaR in the calm reference 2021 (2.36 million EUR); amber from 80% of the limit. Days in red per year: 7 (2021), 220 (2022), 0 (2023 to 2025); amber 18, 26 and 10 days in 2021 to 2023. A limit fixed in a calm year is breached on 85% of the days of the crisis year, so limits need a review rule and an escalation path, not only a level.
 
@@ -296,7 +296,7 @@ Limits of this part. Power forwards are modelled from fuel costs, so the separat
 
 | Share on the exchange | 0% | 35% | 70% | 100% |
 |---|---|---|---|---|
-| Largest drawdown of margin cash, EUR m | 49 | 67 | 89 | 126 |
+| Largest drawdown of variation margin and collateral, without initial margin, EUR m | 49 | 67 | 89 | 126 |
 | Mean initial margin plus 20-day Liquidity-at-Risk, EUR m | 17 | 20 | 24 | 31 |
 | Cost of keeping this cash at an assumed 5% a year, EUR m | 0.9 | 1.0 | 1.2 | 1.6 |
 | Largest claim on a counterparty without collateral, EUR m | 15 | 15 | 8 | 0 |
@@ -341,9 +341,9 @@ pytest
 ## Limitations
 
 - Modelled forwards (above); no risk premium; gas and carbon curves flat at the front price.
-- Retail book without churn, new customers or price-adjustment clauses; weather sensitivity from
+- Supplier book (v0.1) without churn (v0.2 adds a churn example), new customers or price-adjustment clauses; weather sensitivity from
   national grid load, not from a household panel.
 - Tolling without unit commitment constraints; swing on a one-factor model calibrated to the
   front-month future rather than day-ahead gas; PPA capture risk from historical shapes, volume
   risk of a single asset not modelled.
-- Price-taker throughout; no transaction costs, collateral or credit risk.
+- Price-taker throughout; no transaction costs. Credit risk only in the CVA example (v0.2), collateral only in the liquidity study (v0.4).
